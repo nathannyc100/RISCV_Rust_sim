@@ -14,12 +14,14 @@ impl Regs {
     }
 
     pub fn write(&mut self, addr: u8, data: u64) {
-        if (addr == 0) { return; }
+        if (addr == 0) {
+            return;
+        }
 
         self.regs[addr as usize] = data;
     }
 
-    pub fn read(self, addr: u8) -> u64 {
+    pub fn read(&self, addr: u8) -> u64 {
         self.regs[addr as usize]
     }
 

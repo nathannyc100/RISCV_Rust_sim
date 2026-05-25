@@ -180,68 +180,36 @@ pub enum Encoding {
 
 #[derive(Debug)]
 pub enum OpType {
-    LOAD,
-    LOAP_FP,
-    Custom0,
-    MISC_MEM,
-    OP_IMM,
-    AUIPC,
-    OP_IMM_32,
-    STORE,
-    STORE_FP,
-    Custom1,
-    AMO,
-    OP,
-    LUI,
-    OP_32,
-    MADD,
-    MSUB,
-    NMSUB,
-    NMADD,
-    OP_FP,
-    OP_V,
-    Custom2,
-    BRANCH,
-    JALR,
-    JAL,
-    SYSTEM,
-    OP_VE,
-    Custom3,
-    Reserved,
-    Other,
+    LOAD(IType),
+    LOAP_FP(IType),
+    Custom0(OtherType),
+    MISC_MEM(IType),
+    OP_IMM(IType),
+    AUIPC(UType),
+    OP_IMM_32(IType),
+    STORE(SType),
+    STORE_FP(SType),
+    Custom1(OtherType),
+    AMO(RType),
+    OP(RType),
+    LUI(UType),
+    OP_32(RType),
+    MADD(R4Type),
+    MSUB(R4Type),
+    NMSUB(R4Type),
+    NMADD(R4Type),
+    OP_FP(RType),
+    OP_V(RType),
+    Custom2(OtherType),
+    BRANCH(BType),
+    JALR(IType),
+    JAL(JType),
+    SYSTEM(IType),
+    OP_VE(OtherType),
+    Custom3(OtherType),
+    Reserved(OtherType),
+    Other(OtherType),
 }
-
-/*
-    LOAD,           I
-    LOAP_FP,        I
-    Custom0,
-    MISC_MEM,       I
-    OP_IMM,         I
-    AUIPC,          U
-    OP_IMM_32,      I
-    STORE,          S
-    STORE_FP,       S
-    Custom1,
-    AMO,            R
-    OP,             R
-    LUI,            U
-    OP_32,          R
-    MADD,           R4
-    MSUB,           R4
-    NMSUB,          R4
-    NMADD,          R4
-    OP_FP,          R
-    OP_V,           R
-    Custom2,
-    BRANCH,         B
-    JALR,           I
-    JAL,            J
-    SYSTEM,         I
-    OP_VE,
-    Custom3,
-    Reserved,
-    Other,
-*/
 
 #[derive(Debug)]
 pub struct Instr {
