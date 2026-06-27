@@ -1,10 +1,23 @@
 mod alu {
-    use crate::isa;
+    use crate::isa::{self, IType};
 
     pub fn rtype(rs1: u64, rs2: u64, instr: isa::Instr) -> u64 {
         match instr.op_type {
             isa::OpType::OP(rtype) => op(rs1, rs2, rtype),
             isa::OpType::OP_32(rtype) => op32(rs1, rs2, rtype),
+            _ => 0,
+        }
+    }
+
+    pub fn itype(rs1: u64, instr: isa::Instr) -> u64 {
+        match instr.op_type {
+            isa::OpType::LOAD(itype) => load(rs1, itype),
+            isa::OpType::LOAP_FP(itype) => load(rs1, itype),
+            isa::OpType::MISC_MEM(itype) => misc_mem(),
+            isa::OpType::OP_IMM(itype) => op_imm(rs1, instr),
+            isa::OpType::OP_IMM_32(itype) => op_imm_32(rs1, instr),
+            isa::OpType::JALR(itype) => jalr(rs1, instr),
+            isa::OpType::SYSTEM(itype) => system(rs1, instr),
             _ => 0,
         }
     }
@@ -76,6 +89,38 @@ mod alu {
                 _ => 0,
             },
             _ => 0,
+        }
+    }
+
+    fn op_imm(rs1: u64, instr: isa::IType) -> u64 {
+        let extended_imm = extend_12(instr.imm);
+        let control: u8 = ((instr.imm >> 6) & 0x3F) as u8;
+        match instr.func3 {
+            0b000 => rs1 + extended_imm,
+            0b010 => ((rs1 as i64) < (extended_imm as i64)) as u64,
+            0b011 => (rs1 < extended_imm) as u64,
+            0b100 => rs1 ^ extended_imm,
+            0b110 => rs1 | extended_imm,
+            0b111 => rs1 & extended_imm,
+            0b001 => rs1 >> (extended_imm & 0x1F),
+            0b101 => match control {
+                0b0000000 => (rs1 >> (instr.imm & 0x3F)),
+                _ => 0,
+            },
+
+            _ => 0,
+        }
+    }
+
+    fn load(rs1: u64, instr: isa::IType) -> u64 {
+        (rs1 + (instr.imm as u64))
+    }
+
+    fn extend_12(val: u16) -> u64 {
+        if ((val >> 12) & 1 == 1) {
+            (val as u64) & 0xFFFFFFFFFFFFF000
+        } else {
+            val as u64
         }
     }
 }
