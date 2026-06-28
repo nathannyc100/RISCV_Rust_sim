@@ -14,10 +14,10 @@ mod alu {
             isa::OpType::LOAD(itype) => load(rs1, itype),
             isa::OpType::LOAP_FP(itype) => load(rs1, itype),
             isa::OpType::MISC_MEM(itype) => misc_mem(),
-            isa::OpType::OP_IMM(itype) => op_imm(rs1, instr),
-            isa::OpType::OP_IMM_32(itype) => op_imm_32(rs1, instr),
-            isa::OpType::JALR(itype) => jalr(rs1, instr),
-            isa::OpType::SYSTEM(itype) => system(rs1, instr),
+            isa::OpType::OP_IMM(itype) => op_imm(rs1, itype),
+            isa::OpType::OP_IMM_32(itype) => op_imm_32(rs1, itype),
+            isa::OpType::JALR(itype) => jalr(rs1, itype),
+            isa::OpType::SYSTEM(itype) => system(),
             _ => 0,
         }
     }
@@ -102,12 +102,28 @@ mod alu {
             0b100 => rs1 ^ extended_imm,
             0b110 => rs1 | extended_imm,
             0b111 => rs1 & extended_imm,
-            0b001 => rs1 >> (extended_imm & 0x1F),
+            0b001 => rs1 << (extended_imm & 0x1F),
             0b101 => match control {
                 0b0000000 => (rs1 >> (instr.imm & 0x3F)),
                 _ => 0,
             },
 
+            _ => 0,
+        }
+    }
+
+    fn op_imm_32(rs1: u64, instr: isa::IType) -> u64 {
+        let extended_imm: u32 = extend_12(instr.imm) as u32;
+        let control: u8 = ((instr.imm >> 6) & 0x3F) as u8;
+
+        match instr.func3 {
+            0b000 => ((rs1 as i32) + (extended_imm as i32)) as u64,
+            0b001 => ((rs1 as u32) << (extended_imm & 0x1F)) as u64,
+            0b101 => match control {
+                0b0000000 => ((rs1 as u32) >> (instr.imm & 0x1F)) as u64,
+                0b0100000 => ((rs1 as i32) >> (instr.imm & 0x1F)) as u64,
+                _ => 0,
+            },
             _ => 0,
         }
     }
@@ -122,5 +138,18 @@ mod alu {
         } else {
             val as u64
         }
+    }
+
+    fn misc_mem() -> u64 {
+        0
+    }
+
+    fn system() -> u64 {
+        0
+    }
+
+    fn jalr(rs1: u64, instr: isa::IType) -> u64 {
+        let extended_imm: u64 = extend_12(instr.imm);
+        extended_imm + rs1
     }
 }
